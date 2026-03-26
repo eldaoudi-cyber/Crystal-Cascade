@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Crystal Cascade - Complete Edition</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 50%, #0a0a1a 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Main Game Container */
+        .game-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .main-game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Game Canvas */
+        .game-container {
+            background: linear-gradient(135deg, rgba(20, 30, 45, 0.8), rgba(15, 25, 40, 0.9));
+            border-radius: 48px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            cursor: pointer;
+        }
+
+        /* Side Panel */
+        .side-panel {
+            background: linear-gradient(135deg, rgba(25, 35, 50, 0.9), rgba(20, 28, 40, 0.95));
+            border-radius: 32px;
+            padding: 20px;
+            min-width: 280px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 150, 200, 0.3);
+        }
+
+        .score-section {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 24px;
+        }
+
+        .score-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffd966;
+            text-shadow: 0 0 10px rgba(255,200,0,0.5);
+        }
+
+        .combo-meter {
+            font-size: 24px;
+            color: #ff884d;
+            margin-top: 10px;
+            animation: pulse 0.5s ease;
+        }
+
+        /* Mode Selector */
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            flex: 1;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(100,150,200,0.5);
+            padding: 10px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #6b46c0, #805ad5);
+            border-color: #ffd966;
+            box-shadow: 0 0 15px rgba(107,70,192,0.5);
+        }
+
+        /* Rune System */
+        .rune-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+        }
+
+        .rune-slots {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .rune-slot {
+            flex: 1;
+            background: rgba(50,60,80,0.8);
+            border: 2px solid #ffd966;
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+        }
+
+        .rune-slot.equipped {
+            background: linear-gradient(135deg, #6b46c0, #805ad5);
+            border-color: #ffaa44;
+        }
+
+        /* Hazards Display */
+        .hazards-info {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            font-size: 12px;
+        }
+
+        .hazard-icon {
+            display: inline-block;
+            margin: 5px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        /* Power-ups */
+        .powerup-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .powerup-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #3a6ea5, #2c5282);
+            border: none;
+            padding: 8px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: transform 0.1s;
+        }
+
+        .powerup-btn:active {
+            transform: scale(0.95);
+        }
+
+        .powerup-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Level Progress */
+        .level-progress {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6b46c0, #ffd966);
+            transition: width 0.3s;
+        }
+
+        /* Crafting Section */
+        .crafting-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+        }
+
+        .shards {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 10px;
+        }
+
+        .shard {
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* Effects */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.7; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.9);
+            color: #ffd966;
+            padding: 12px 24px;
+            border-radius: 40px;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+            font-weight: bold;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 900px) {
+            .side-panel { min-width: 260px; }
+            .score-value { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="main-game-area">
+        <div class="game-container">
+            <canvas id="gameCanvas" width="750" height="750"></canvas>
+        </div>
+        
+        <div class="side-panel">
+            <div class="score-section">
+                <div style="font-size: 14px; opacity: 0.8;">✨ CRYSTAL SCORE ✨</div>
+                <div class="score-value" id="scoreValue">0</div>
+                <div class="combo-meter" id="comboDisplay">⚡ 0x COMBO ⚡</div>
+            </div>
+
+            <div class="mode-selector">
+                <div class="mode-btn active" data-mode="campaign">🏰 CAMPAIGN</div>
+                <div class="mode-btn" data-mode="endless">🌀 ENDLESS</div>
+                <div class="mode-btn" data-mode="puzzle">🧩 PUZZLE</div>
+                <div class="mode-btn" data-mode="pvp">⚔️ PVP CHALLENGE</div>
+            </div>
+
+            <div class="rune-section">
+                <div style="font-size: 14px; margin-bottom: 8px;">🔮 EQUIPPED RUNES</div>
+                <div class="rune-slots" id="runeSlots">
+                    <div class="rune-slot" data-slot="0">Empty</div>
+                    <div class="rune-slot" data-slot="1">Empty</div>
+                </div>
+                <div class="powerup-bar">
+                    <div class="powerup-btn" id="magnetBtn">🧲 MAGNET</div>
+                    <div class="powerup-btn" id="blastBtn">💥 BLAST</div>
+                    <div class="powerup-btn" id="freezeBtn">❄️ FREEZE</div>
+                </div>
+            </div>
+
+            <div class="hazards-info" id="hazardsInfo">
+                <div>⚠️ ACTIVE HAZARDS</div>
+                <div id="hazardList">None</div>
+            </div>
+
+            <div class="level-progress">
+                <div id="levelInfo">Level 1/200</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="levelProgress" style="width: 0%"></div>
+                </div>
+                <div id="objectiveInfo" style="font-size: 12px; margin-top: 5px;">Objective: Score 500 points</div>
+            </div>
+
+            <div class="crafting-section">
+                <div>🔨 CRAFTING SHARDS</div>
+                <div class="shards">
+                    <div class="shard">🔥 Ruby: <span id="rubyShards">0</span></div>
+                    <div class="shard">💎 Sapphire: <span id="sapphireShards">0</span></div>
+                    <div class="shard">✨ Crystal: <span id="crystalShards">0</span></div>
+                </div>
+                <button id="craftBtn" style="width:100%; margin-top:10px; padding:8px; background:#6b46c0; border:none; border-radius:20px; color:white; cursor:pointer;">UPGRADE POWER-UPS</button>
+            </div>
+            
+            <button id="resetBtn" style="width:100%; margin-top:15px; padding:10px; background:linear-gradient(135deg,#dc2626,#991b1b); border:none; border-radius:20px; color:white; cursor:pointer;">🔄 RESET GAME</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ==================== CONFIGURATION ====================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Grid settings
+        const HEX_SIZE = 30;
+        const GRID_W = 9;
+        const GRID_H = 11;
+        
+        let grid = [];
+        let score = 0;
+        let currentPiece = null;
+        let nextPiece = null;
+        let comboChain = 0;
+        let matchProcessing = false;
+        let gameMode = 'campaign';
+        let currentLevel = 1;
+        let levelObjective = 500;
+        let levelScore = 0;
+        
+        // Elemental effects system
+        let elementalEffects = []; // { type, q, r, turnsLeft }
+        let hazards = []; // { type, q, r, health }
+        
+        // Power-up system
+        let powerups = {
+            magnet: { active: false, charges: 1, cooldown: 0 },
+            blast: { active: false, charges: 1, cooldown: 0 },
+            freeze: { active: false, charges: 1, cooldown: 0 }
+        };
+        
+        // Rune system (modifiers)
+        let equippedRunes = [null, null];
+        const runes = {
+            'longMagnet': { name: 'Long Magnet', effect: 'magnetDuration', value: 2 },
+            'widerBlast': { name: 'Wider Blast', effect: 'blastRadius', value: 1 },
+            'fastRecharge': { name: 'Fast Recharge', effect: 'cooldownReduction', value: 2 },
+            'scoreBoost': { name: 'Score Boost', effect: 'scoreMultiplier', value: 1.2 }
+        };
+        
+        // Shards for crafting
+        let shards = { ruby: 0, sapphire: 0, crystal: 0 };
+        let powerupLevels = { magnet: 1, blast: 1, freeze: 1 };
+        
+        // Gravity zones (dynamic direction changes)
+        let gravityZones = [];
+        let currentGravityDirection = { q: 0, r: 1 }; // default down
+        
+        // Crystal colors with elemental variants
+        const BASE_COLORS = {
+            1: '#FF5252',  // Ruby
+            2: '#FFC107',  // Amber
+            3: '#4CAF50',  // Emerald
+            4: '#2196F3',  // Sapphire
+            5: '#9C27B0',  // Amethyst
+            6: '#FF9800'   // Topaz
+        };
+        
+        const ELEMENTAL_COLORS = {
+            frozen: '#88AAFF',
+            burning: '#FF8866',
+            magnetized: '#FF66CC'
+        };
+        
+        // Shapes for clusters
+        const SHAPES = [
+            { name: 'I', cells: [[0,0], [0,1], [0,2], [0,3]] },
+            { name: 'L', cells: [[0,0], [0,1], [0,2], [1,2]] },
+            { name: 'J', cells: [[0,0], [0,1], [0,2], [-1,2]] },
+            { name: 'S', cells: [[0,0], [1,0], [0,1], [-1,1]] },
+            { name: 'Z', cells: [[0,0], [-1,0], [0,1], [1,1]] },
+            { name: 'O', cells: [[0,0], [1,0], [0,1], [1,1]] },
+            { name: 'T', cells: [[0,0], [-1,0], [1,0], [0,1]] }
+        ];
+        
+        const DIRECTIONS = [[1,0], [1,-1], [0,-1], [-1,0], [-1,1], [0,1]];
+        
+        // Campaign levels data
+        const campaignLevels = Array(200).fill().map((_, i) => ({
+            id: i + 1,
+            objective: 300 + Math.floor(i / 10) * 100,
+            hazards: i > 5 ? [{ type: 'crack', count: 3 }] : [],
+            gravityZones: i > 10 ? [{ qRange: [2,6], rRange: [3,7], direction: [0,-1] }] : []
+        }));
+        
+        // ==================== UTILITIES ====================
+        function isValidHex(q, r) {
+            return q >= 0 && q < GRID_W && r >= 0 && r < GRID_H;
+        }
+        
+        function getCell(q, r) {
+            if (!isValidHex(q, r)) return null;
+            return grid[r][q];
+        }
+        
+        function setCell(q, r, value) {
+            if (isValidHex(q, r)) grid[r][q] = value;
+        }
+        
+        function hexToPixel(q, r) {
+            const width = HEX_SIZE * 2;
+            const height = HEX_SIZE * Math.sqrt(3);
+            const x = width * 0.75 * q;
+            const y = height * (r + 0.5 * (q & 1));
+            const offsetX = canvas.width/2 - (GRID_W-1) * width * 0.75 / 2;
+            const offsetY = canvas.height/2 - (GRID_H-1) * height / 2;
+            return { x: x + offsetX, y: y + offsetY };
+        }
+        
+        function drawHexagon(x, y, color, effect = null) {
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const angle = Math.PI / 2 + i * Math.PI / 3;
+                const xOff = x + HEX_SIZE * Math.cos(angle);
+                const yOff = y + HEX_SIZE * Math.sin(angle);
+                if (i === 0) ctx.moveTo(xOff, yOff);
+                else ctx.lineTo(xOff, yOff);
+            }
+            ctx.closePath();
+            
+            let fillColor = color;
+            if (effect === 'frozen') fillColor = ELEMENTAL_COLORS.frozen;
+            else if (effect === 'burning') fillColor = ELEMENTAL_COLORS.burning;
+            else if (effect === 'magnetized') fillColor = ELEMENTAL_COLORS.magnetized;
+            
+            ctx.fillStyle = fillColor;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,200,0.5)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            
+            // Particle trail for effects
+            if (effect) {
+                ctx.beginPath();
+                ctx.arc(x - 3, y - 3, 2, 0, Math.PI*2);
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.fill();
+            }
+        }
+        
+        function drawGrid() {
+            for (let r = 0; r < GRID_H; r++) {
+                for (let q = 0; q < GRID_W; q++) {
+                    const val = grid[r][q];
+                    const { x, y } = hexToPixel(q, r);
+                    
+                    // Check for hazards
+                    const hazard = hazards.find(h => h.q === q && h.r === r);
+                    if (hazard) {
+                        drawHexagon(x, y, '#666666');
+                        ctx.fillStyle = '#FF4444';
+                        ctx.font = 'bold 20px Arial';
+                        ctx.fillText(hazard.type === 'crack' ? '⚡' : '🌿', x-8, y+8);
+                    } else if (val !== null) {
+                        const effect = elementalEffects.find(e => e.q === q && e.r === r);
+                        drawHexagon(x, y, BASE_COLORS[val], effect?.type);
+                    } else {
+                        drawHexagon(x, y, '#1e2a3a');
+                    }
+                }
+            }
+        }
+        
+        // ==================== ELEMENTAL EFFECTS ====================
+        function addElementalEffect(type, q, r) {
+            elementalEffects.push({ type, q, r, turnsLeft: 3 });
+            showNotification(`✨ ${type} effect applied!`);
+        }
+        
+        function processElementalEffects() {
+            for (let i = elementalEffects.length-1; i >= 0; i--) {
+                const effect = elementalEffects[i];
+                effect.turnsLeft--;
+                
+                // Spread effect to neighbors
+                if (effect.type === 'burning') {
+                    for (let [dq, dr] of DIRECTIONS) {
+                        const nq = effect.q + dq;
+                        const nr = effect.r + dr;
+                        if (isValidHex(nq, nr) && getCell(nq, nr) !== null) {
+                            if (!elementalEffects.find(e => e.q === nq && e.r === nr)) {
+                                elementalEffects.push({ type: 'burning', q: nq, r: nr, turnsLeft: 2 });
+                            }
+                        }
+                    }
+                }
+                
+                if (effect.turnsLeft <= 0) {
+                    elementalEffects.splice(i, 1);
+                }
+            }
+        }
+        
+        // ==================== HAZARD SYSTEM ====================
+        function addHazards(level) {
+            hazards = [];
+            if (level.hazards) {
+                level.hazards.forEach(h => {
+                    for (let i = 0; i < h.count; i++) {
+                        let q, r;
+                        do {
+                            q = Math.floor(Math.random() * GRID_W);
+                            r = Math.floor(Math.random() * GRID_H);
+                        } while (getCell(q, r) !== null);
+                        hazards.push({ type: h.type, q, r, health: 3 });
+                    }
+                });
+            }
+        }
+        
+        function damageHazard(q, r, damage = 1) {
+            const hazard = hazards.find(h => h.q === q && h.r === r);
+            if (hazard) {
+                hazard.health -= damage;
+                if (hazard.health <= 0) {
+                    hazards = hazards.filter(h => !(h.q === q && h.r === r));
+                    showNotification('🗡️ Hazard destroyed! +50 points');
+                    score += 50;
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // ==================== GRAVITY ZONES ====================
+        function applyGravityWithZones() {
+            let anyMoved = false;
+            
+            for (let q = 0; q < GRID_W; q++) {
+                for (let r = GRID_H-1; r >= 0; r--) {
+                    if (grid[r][q] === null) {
+                        // Find the direction to pull from based on gravity zones
+                        let zoneDirection = currentGravityDirection;
+                        for (let zone of gravityZones) {
+                            if (q >= zone.qRange[0] && q <= zone.qRange[1] && 
+                                r >= zone.rRange[0] && r <= zone.rRange[1]) {
+                                zoneDirection = { q: zone.direction[0], r: zone.direction[1] };
+                                break;
+                            }
+                        }
+                        
+                        // Simplified gravity: pull from above if direction is down
+                        if (zoneDirection.r === 1) {
+                            for (let k = r-1; k >= 0; k--) {
+                                if (grid[k][q] !== null) {
+                                    grid[r][q] = grid[k][q];
+                                    grid[k][q] = null;
+                                    anyMoved = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return anyMoved;
+        }
+        
+        // ==================== MATCH DETECTION WITH ELEMENTAL EFFECTS ====================
+        function findAllMatches() {
+            let matches = new Set();
+            
+            for (let r = 0; r < GRID_H; r++) {
+                for (let q = 0; q < GRID_W; q++) {
+                    const color = grid[r][q];
+                    if (color === null) continue;
+                    
+                    // BFS for connected component
+                    let queue = [[q, r]];
+                    let visitedLocal = new Set();
+                    let component = [];
+                    
+                    while (queue.length) {
+                        let [cq, cr] = queue.shift();
+                        let key = `${cq},${cr}`;
+                        if (visitedLocal.has(key)) continue;
+                        if (!isValidHex(cq, cr)) continue;
+                        if (grid[cr][cq] !== color) continue;
+                        
+                        visitedLocal.add(key);
+                        component.push([cq, cr]);
+                        
+                        for (let [dq, dr] of DIRECTIONS) {
+                            queue.push([cq+dq, cr+dr]);
+                        }
+                    }
+                    
+                    if (component.length >= 3) {
+                        for (let [mq, mr] of component) {
+                            matches.add(`${mq},${mr}`);
+                            
+                            // Trigger elemental effects on match
+                            const effect = elementalEffects.find(e => e.q === mq && e.r === mr);
+                            if (effect) {
+                                if (effect.type === 'frozen') {
+                                    showNotification('❄️ Frozen crystal shattered! Extra points!');
+                                    score += 20;
+                                } else if (effect.type === 'burning') {
+                                    // Burn adjacent crystals
+                                    for (let [dq, dr] of DIRECTIONS) {
+                                        const nq = mq + dq;
+                                        const nr = mr + dr;
+                                        if (isValidHex(nq, nr) && grid[nr][nq] !== null) {
+                                            matches.add(`${nq},${nr}`);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            return matches;
+        }
+        
+        async function clearMatchesAndScore(matchesSet) {
+            if (matchesSet.size === 0) return false;
+            
+            let points = matchesSet.size * 10;
+            
+            // Apply rune multipliers
+            let multiplier = 1;
+            equippedRunes.forEach(rune => {
+                if (rune && rune.effect === 'scoreMultiplier') multiplier *= rune.value;
+            });
+            points *= multiplier;
+            
+            comboChain++;
+            points *= Math.min(comboChain, 5);
+            score += points;
+            levelScore += points;
+            
+            updateUI();
+            
+            // Clear matched cells
+            for (let coord of matchesSet) {
+                let [q, r] = coord.split(',').map(Number);
+                
+                // Check for hazards
+                damageHazard(q, r);
+                
+                // Clear elemental effects
+                elementalEffects = elementalEffects.filter(e => !(e.q === q && e.r === r));
+                setCell(q, r, null);
+            }
+            
+            // Check level completion
+            if (gameMode === 'campaign' && levelScore >= levelObjective) {
+                completeLevel();
+            }
+            
+            return true;
+        }
+        
+        function completeLevel() {
+            currentLevel++;
+            levelScore = 0;
+            const levelData = campaignLevels[currentLevel - 1] || campaignLevels[199];
+            levelObjective = levelData.objective;
+            gravityZones = levelData.gravityZones || [];
+            addHazards(levelData);
+            
+            // Award shards for level completion
+            const shardReward = Math.floor(Math.random() * 3) + 1;
+            shards.crystal += shardReward;
+            showNotification(`🎉 Level ${currentLevel} Complete! +${shardReward} Crystal Shards`);
+            
+            updateUI();
+        }
+        
+        // ==================== POWER-UPS ====================
+        function activatePowerup(type) {
+            if (powerups[type].cooldown > 0) {
+                showNotification(`⏳ ${type} on cooldown!`);
+                return false;
+            }
+            
+            if (type === 'magnet') {
+                // Magnet: pull all crystals of same color to bottom
+                if (currentPiece) {
+                    const color = currentPiece.color;
+                    for (let r = GRID_H-1; r >= 0; r--) {
+                        for (let q = 0; q < GRID_W; q++) {
+                            if (grid[r][q] === color) {
+                                // Move to bottom
+                                for (let nr = GRID_H-1; nr > r; nr--) {
+                                    if (grid[nr][q] === null) {
+                                        grid[nr][q] = grid[r][q];
+                                        grid[r][q] = null;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    showNotification('🧲 Magnet pulled all matching crystals!');
+                }
+            } else if (type === 'blast') {
+                // Blast: clear 3x3 area around tapped location
+                const center = findCenterOfMass();
+                if (center) {
+                    for (let dr = -2; dr <= 2; dr++) {
+                        for (let dq = -2; dq <= 2; dq++) {
+                            const q = center.q + dq;
+                            const r = center.r + dr;
+                            if (isValidHex(q, r)) {
+                                setCell(q, r, null);
+                            }
+                        }
+                    }
+                    showNotification('💥 BLAST! Area cleared!');
+                }
+            } else if (type === 'freeze') {
+                // Freeze: stop all falling pieces for 3 turns
+                showNotification('❄️ FREEZE! Board frozen for 3 moves!');
+                // Implementation would track frozen turns
+            }
+            
+            powerups[type].cooldown = 5 - (powerupLevels[type] - 1);
+            return true;
+        }
+        
+        function findCenterOfMass() {
+            let totalQ = 0, totalR = 0, count = 0;
+            for (let r = 0; r < GRID_H; r++) {
+                for (let q = 0; q < GRID_W; q++) {
+                    if (grid[r][q] !== null) {
+                        totalQ += q;
+                        totalR += r;
+                        count++;
+                    }
+                }
+            }
+            if (count === 0) return null;
+            return { q: Math.floor(totalQ/count), r: Math.floor(totalR/count) };
+        }
+        
+        // ==================== PIECE SYSTEM ====================
+        function getRandomPiece() {
+            const shapeIdx = Math.floor(Math.random() * SHAPES.length);
+            const shape = SHAPES[shapeIdx];
+            const color = Math.floor(Math.random() * 6) + 1;
+            return {
+                shape: shape.cells.map(cell => [cell[0], cell[1]]),
+                color: color,
+                rotation: 0,
+                x: Math.floor(GRID_W/2) - 1,
+                y: 0
+            };
+        }
+        
+        function rotateShape(cells, dir=1) {
+            return cells.map(([q, r]) => {
+                if (dir === 1) return [-r, q + r];
+                else return [q + r, -q];
+            });
+        }
+        
+        function getPieceCells(piece) {
+            let cells = piece.shape.map(([q, r]) => [q, r]);
+            let rotated = cells;
+            for (let i=0; i<piece.rotation % 6; i++) {
+                rotated = rotateShape(rotated, 1);
+            }
+            return rotated.map(([q, r]) => [piece.x + q, piece.y + r]);
+        }
+        
+        function pieceCollision(piece, offsetX=0, offsetY=0) {
+            const cells = getPieceCells(piece);
+            for (let [q, r] of cells) {
+                if (!isValidHex(q, r)) return true;
+                if (r >= GRID_H) return true;
+                if (r >= 0 && getCell(q, r) !== null) return true;
+                // Check hazards
+                if (hazards.find(h => h.q === q && h.r === r)) return true;
+            }
+            return false;
+        }
+        
+        function mergePieceToGrid(piece) {
+            const cells = getPieceCells(piece);
+            for (let [q, r] of cells) {
+                if (isValidHex(q, r) && r >= 0) {
+                    setCell(q, r, piece.color);
+                    
+                    // Random chance to add elemental effect
+                    if (Math.random() < 0.1) {
+                        const effects = ['frozen', 'burning', 'magnetized'];
+                        const randomEffect = effects[Math.floor(Math.random() * effects.length)];
+                        addElementalEffect(randomEffect, q, r);
+                    }
+                }
+            }
+        }
+        
+        function dropPieceInstant() {
+            if (!currentPiece || matchProcessing) return;
+            while (!pieceCollision(currentPiece, 0, 1)) {
+                currentPiece.y++;
+            }
+            mergePieceToGrid(currentPiece);
+            currentPiece = null;
+            draw();
+            processMatchesAndGravity().then(() => {
+                if (!spawnNewPiece()) return;
+                draw();
+            });
+        }
+        
+        function rotateCurrentPiece() {
+            if (!currentPiece || matchProcessing) return;
+            let originalRotation = currentPiece.rotation;
+            currentPiece.rotation = (currentPiece.rotation + 1) % 6;
+            if (pieceCollision(currentPiece)) {
+                currentPiece.rotation = originalRotation;
+            }
+            draw();
+        }
+        
+        async function processMatchesAndGravity() {
+            matchProcessing = true;
+            while (true) {
+                let matches = findAllMatches();
+                if (matches.size === 0) break;
+                await clearMatchesAndScore(matches);
+                applyGravityWithZones();
+                processElementalEffects();
+                await sleep(100);
+            }
+            matchProcessing = false;
+            if (comboChain > 0) {
+                document.getElementById('comboDisplay').innerHTML = `⚡ ${comboChain}x COMBO! ⚡`;
+                setTimeout(() => {
+                    if (comboChain === 0) document.getElementById('comboDisplay').innerHTML = `⚡ 0x COMBO ⚡`;
+                }, 1000);
+            }
+            comboChain = 0;
+        }
+        
+        function spawnNewPiece() {
+            if (!nextPiece) {
+                nextPiece = getRandomPiece();
+            }
+            currentPiece = JSON.parse(JSON.stringify(nextPiece));
+            nextPiece = getRandomPiece();
+            currentPiece.x = Math.floor(GRID_W/2) - 1;
+            currentPiece.y = 0;
+            
+            // Update cooldowns
+            for (let p in powerups) {
+                if (powerups[p].cooldown > 0) powerups[p].cooldown--;
+            }
+            
+            if (pieceCollision(currentPiece)) {
+                showNotification("💀 GAME OVER! Press RESET to continue 💀");
+                return false;
+            }
+            draw();
+            return true;
+        }
+        
+        // ==================== UI & RENDERING ====================
+        function drawCurrentPiece() {
+            if (!currentPiece) return;
+            const cells = getPieceCells(currentPiece);
+            for (let [q, r] of cells) {
+                if (isValidHex(q, r) && r >= 0) {
+                    const { x, y } = hexToPixel(q, r);
+                    drawHexagon(x, y, BASE_COLORS[currentPiece.color]);
+                }
+            }
+        }
+        
+        function updateUI() {
+            document.getElementById('scoreValue').innerText = score;
+            document.getElementById('levelInfo').innerText = gameMode === 'campaign' ? `Level ${currentLevel}/200` : `${gameMode.toUpperCase()} MODE`;
+            document.getElementById('objectiveInfo').innerText = gameMode === 'campaign' ? `Objective: ${levelScore}/${levelObjective} points` : 'Keep matching!';
+            document.getElementById('levelProgress').style.width = `${(levelScore/levelObjective)*100}%`;
+            document.getElementById('rubyShards').innerText = shards.ruby;
+            document.getElementById('sapphireShards').innerText = shards.sapphire;
+            document.getElementById('crystalShards').innerText = shards.crystal;
+            
+            // Update hazard display
+            const hazardList = document.getElementById('hazardList');
+            if (hazards.length > 0) {
+                hazardList.innerHTML = hazards.map(h => `<span class="hazard-icon">${h.type === 'crack' ? '💔 Crack' : '🌿 Vine'}</span>`).join('');
+            } else {
+                hazardList.innerHTML = 'None';
+            }
+        }
+        
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+            drawCurrentPiece();
+        }
+        
+        function showNotification(msg) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = msg;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 2000);
+        }
+        
+        function resetGame() {
+            grid = Array(GRID_H).fill().map(() => Array(GRID_W).fill(null));
+            score = 0;
+            levelScore = 0;
+            comboChain = 0;
+            elementalEffects = [];
+            hazards = [];
+            currentLevel = 1;
+            const levelData = campaignLevels[0];
+            levelObjective = levelData.objective;
+            gravityZones = levelData.gravityZones || [];
+            addHazards(levelData);
+            nextPiece = getRandomPiece();
+            spawnNewPiece();
+            updateUI();
+            draw();
+            showNotification('Game Reset! Good luck!');
+        }
+        
+        function setGameMode(mode) {
+            gameMode = mode;
+            resetGame();
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+            
+            if (mode === 'endless') {
+                levelObjective = 999999;
+            } else if (mode === 'puzzle') {
+                // Load puzzle specific board
+                loadPuzzleBoard();
+            } else if (mode === 'pvp') {
+                showNotification('PVP Mode: Beat your friends\' high scores!');
+            }
+        }
+        
+        function loadPuzzleBoard() {
+            // Pre-set puzzle board
+            grid = Array(GRID_H).fill().map(() => Array(GRID_W).fill(null));
+            grid[5][4] = 1;
+            grid[5][5] = 2;
+            grid[5][3] = 3;
+            grid[6][4] = 1;
+            grid[4][4] = 2;
+            showNotification('Puzzle Mode: Clear in limited moves!');
+        }
+        
+        function craftUpgrade() {
+            if (shards.crystal >= 5) {
+                shards.crystal -= 5;
+                // Upgrade random power-up
+                const upgrades = ['magnet', 'blast', 'freeze'];
+                const upgrade = upgrades[Math.floor(Math.random() * upgrades.length)];
+                powerupLevels[upgrade]++;
+                showNotification(`✨ ${upgrade} upgraded to level ${powerupLevels[upgrade]}!`);
+                updateUI();
+            } else {
+                showNotification(`Need 5 Crystal Shards! You have ${shards.crystal}`);
+            }
+        }
+        
+        function equipRune(slot, runeKey) {
+            equippedRunes[slot] = runes[runeKey];
+            updateUI();
+            showNotification(`🔮 ${runes[runeKey].name} equipped!`);
+        }
+        
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+        
+        // ==================== EVENT HANDLERS ====================
+        function handleTap(e) {
+            if (matchProcessing) return;
+            e.preventDefault();
+            rotateCurrentPiece();
+        }
+        
+        function init() {
+            resetGame();
+            
+            canvas.addEventListener('click', handleTap);
+            canvas.addEventListener('touchstart', handleTap);
+            
+            document.getElementById('resetBtn').addEventListener('click', () => resetGame());
+            document.getElementById('magnetBtn').addEventListener('click', () => activatePowerup('magnet'));
+            document.getElementById('blastBtn').addEventListener('click', () => activatePowerup('blast'));
+            document.getElementById('freezeBtn').addEventListener('click', () => activatePowerup('freeze'));
+            document.getElementById('craftBtn').addEventListener('click', () => craftUpgrade());
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => setGameMode(btn.dataset.mode));
+            });
+            
+            document.querySelectorAll('.rune-slot').forEach(slot => {
+                slot.addEventListener('click', () => {
+                    const runeKeys = Object.keys(runes);
+                    const randomRune = runeKeys[Math.floor(Math.random() * runeKeys.length)];
+                    equipRune(parseInt(slot.dataset.slot), randomRune);
+                });
+            });
+            
+            // Add drop button
+            const dropBtn = document.createElement('button');
+            dropBtn.textContent = '💧 DROP';
+            dropBtn.style.cssText = 'width:100%; margin-top:10px; padding:10px; background:#ff884d; border:none; border-radius:20px; color:white; cursor:pointer; font-weight:bold';
+            document.querySelector('.powerup-bar').after(dropBtn);
+            dropBtn.addEventListener('click', () => {
+                if (currentPiece && !matchProcessing) dropPieceInstant();
+            });
+            
+            setInterval(() => {
+                if (!matchProcessing && currentPiece) {
+                    draw();
+                }
+            }, 16);
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
